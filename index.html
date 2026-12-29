@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>천송인 러닝 코치</title>
+  <meta name="description" content="무료 번개런과 정규 클래스 일정을 확인하고 천송인 코치와 함께 달려보세요.">
+  <!-- 구글에 미리 연결해 두어 글꼴과 일정을 빨리 받음 -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://docs.google.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="logo" href="#top">천송인 러닝 코치</a>
+    <nav aria-label="주 메뉴">
+      <a href="#about">소개</a>
+      <a href="#schedule">일정</a>
+      <a href="#package" hidden>러닝 패키지</a>
+      <a href="#support">후원</a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- 1. 첫 화면: 안내 카드 + 달력 -->
+    <div class="hero">
+      <section class="intro">
+        <h1>이번 달,<br>같이 뛸 날을<br>골라보세요</h1>
+        <dl class="guide">
+          <div class="guide-run"><dt>번개런</dt><dd>코치와 편하게 같이 뛰어요. 무료예요.</dd></div>
+          <div class="guide-class"><dt>정규 클래스</dt><dd>코치에게 직접 지도를 받아요. 유료예요.</dd></div>
+        </dl>
+        <!-- 안의 내용은 calendar.js가 채움 -->
+        <div class="event-card" id="event-card" aria-live="polite"></div>
+      </section>
+
+      <section class="calendar" id="schedule" aria-label="일정 달력">
+        <div class="calendar-top">
+          <div class="month-nav">
+            <button type="button" id="prev-month" aria-label="이전 달">‹</button>
+            <h2 id="month-title"></h2>
+            <button type="button" id="next-month" aria-label="다음 달">›</button>
+          </div>
+          <div class="legend">
+            <span class="legend-run">무료 번개런</span>
+            <span class="legend-class">정규 클래스</span>
+          </div>
+        </div>
+        <div class="weekdays" aria-hidden="true">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <!-- 날짜 칸은 calendar.js가 채움 -->
+        <div class="days" id="days"></div>
+        <!-- 보고 있는 달의 일정 목록. calendar.js가 채움 -->
+        <ul class="month-list" id="month-list"></ul>
+      </section>
+    </div>
+
+    <!-- 2. 코치 소개 -->
+    <section class="about" id="about">
+      <img class="photo portrait" src="images/coach.jpg" width="1000" height="1250" loading="lazy" alt="야간 러닝 클래스에서 참가자들 앞에 서서 동작을 보여주는 천송인 코치">
+      <div class="about-text">
+        <h2>달리기는 다섯 동작이 <br>하나로 연결되는 움직임입니다</h2>
+        <p>차근차근 하나씩 내 달리기에 적용해 봅시다.</p>
+        <ol class="mechanism">
+          <li><strong>기울기</strong> <span lang="en">Lean</span><p>몸 전체를 앞으로 살짝 기울입니다</p></li>
+          <li><strong>중심 이동</strong> <span lang="en">Weight Shift</span><p>체중을 앞으로 옮겨 나아갑니다</p></li>
+          <li><strong>점프</strong> <span lang="en">Jump</span><p>지면을 딛고 가볍게 떠오릅니다</p></li>
+          <li><strong>회수</strong> <span lang="en">Recovery</span><p>뒤에 남은 발을 빠르게 당겨옵니다</p></li>
+          <li><strong>착지</strong> <span lang="en">Landing</span><p>몸 중심 가까이 부드럽게 딛습니다</p></li>
+        </ol>
+        <dl>
+          <div><dt>선수 경력</dt><dd>육상 중장거리 선수 9년</dd></div>
+          <div><dt>자격</dt><dd>전문스포츠지도사 2급(육상)<br>생활스포츠지도사 2급(보디빌딩)</dd></div>
+          <div><dt>브랜드 러닝</dt><dd>데카트론 데카러너스 · 리복 플로트라이드 러닝 아카데미 · 언더아머트런 가로수길점 리드페이서</dd></div>
+          <div><dt>기업 클래스</dt><dd>경기주택도시공사 · 더현대 · 삼성자산운용 · 우리카드 · 삼성전자 한국총괄 · 팀스파르타</dd></div>
+          <div><dt>공공·문화시설</dt><dd>중곡문화체육센터 · 자양한강도서관</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 3. 러닝 패키지 -->
+    <!-- 준비될 때까지 숨김. 다시 보이려면 여기와 위쪽 메뉴의 hidden을 지우기 -->
+    <section class="package" id="package" hidden>
+      <div class="package-text">
+        <h2>처음 뛰는 분을 위한<br>러닝 패키지</h2>
+        <p class="ad-notice"><strong>[광고]</strong> 쿠팡 파트너스 활동의 일환으로 수수료를 받습니다.</p>
+        <p>구성과 가격은 준비 중이에요.</p>
+        <a class="button" data-link="coupang">쿠팡에서 보기</a>
+      </div>
+      <div class="photo landscape">패키지 사진</div>
+    </section>
+
+    <!-- 4. 후원 -->
+    <section class="support" id="support">
+      <div>
+        <h2>번개런은 언제나 무료예요</h2>
+        <p>즐거우셨다면 커피 한 잔으로 응원해 주세요. 안 하셔도 괜찮아요.</p>
+      </div>
+      <!-- 카카오페이 송금은 휴대폰에서만 열려서, 컴퓨터에서는 버튼 대신 QR 코드를 보여줌 -->
+      <a class="button donate-button" data-link="donate">커피 한 잔 후원하기</a>
+      <figure class="donate-qr">
+        <img src="images/donate-qr.png" width="444" height="444" loading="lazy" alt="카카오페이 후원 QR 코드">
+        <figcaption>휴대폰 카메라로 찍으면<br>카카오페이로 연결돼요</figcaption>
+      </figure>
+    </section>
+
+  </main>
+
+  <!-- 5. 문의 -->
+  <footer id="contact">
+    <div><strong>천송인 러닝 코치</strong><br>수업과 번개런 문의는 편하게 남겨주세요.</div>
+    <div class="contact-links">
+      <a data-link="instagram">인스타그램</a>
+      <a data-link="email">이메일</a>
+    </div>
+  </footer>
+
+  <!-- 순서 중요: 설정(events.js), 신청 폼(signup.js), 화면(calendar.js) -->
+  <script src="events.js"></script>
+  <script src="signup.js"></script>
+  <script src="calendar.js"></script>
+</body>
+</html>
