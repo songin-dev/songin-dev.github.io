@@ -259,6 +259,7 @@ function renderCalendar() {
 
     const button = addElement(days, "button", "day");
     button.type = "button";
+    button.dataset.date = date;
     if (types[0]) button.classList.add(`day-${types[0]}`);
     // 일요일과 공휴일은 빨강, 토요일은 파랑. 토요일이 공휴일이면 빨강
     const holiday = HOLIDAYS[date];
@@ -277,17 +278,22 @@ function renderCalendar() {
     if (label) addElement(button, "span", "day-label", types.length > 1 ? "번개런 정규" : label);
 
     button.addEventListener("click", () => {
-      touched = true;
-      selectedDate = date;
-      renderCard();
-      // 달력을 새로 그리지 않고 선택 표시만 옮김 (키보드 위치 유지)
-      days.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
-      button.setAttribute("aria-pressed", "true");
+      selectDate(date);
       if (types.length > 0) showCard();
     });
   }
 
   renderMonthList();
+}
+
+// 날짜를 골라 카드를 바꿈. 달력은 새로 그리지 않고 선택 표시만 옮김 (키보드 위치 유지)
+function selectDate(date) {
+  touched = true;
+  selectedDate = date;
+  renderCard();
+  const days = document.getElementById("days");
+  days.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+  days.querySelector(`[data-date="${date}"]`)?.setAttribute("aria-pressed", "true");
 }
 
 // 안내 카드가 화면 밖에 있거나 잘려 보이면 카드로 이동. 다 보이면 그대로 둠
@@ -322,7 +328,14 @@ function renderMonthList() {
     addElement(item, "p", "month-date", `${day}일 (${weekday})`);
 
     const detail = addElement(item, "div", "month-detail");
-    const name = addElement(detail, "p", "month-name", event.title);
+    const name = addElement(detail, "p", "month-name");
+    // 이름이 버튼이고, 누르는 범위는 style.css에서 줄 전체로 넓힘
+    const button = addElement(name, "button", "month-button", event.title);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      selectDate(event.date);
+      showCard();
+    });
     addStatus(name, event);
     addElement(detail, "p", "month-info", [TYPE_NAME[event.type], event.time, event.place, signupCountText(event)].filter(Boolean).join(" · "));
     if (event.schedule) addElement(detail, "p", "month-schedule", event.schedule);

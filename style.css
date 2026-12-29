@@ -125,11 +125,15 @@ button.card-button:disabled { opacity: .6; cursor: default; }
 
 /* 달력 아래 일정 목록 */
 .month-list { list-style: none; margin: 24px 0 0; padding: 0; font-size: 16px; }
-.month-item { display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.month-item { position: relative; display: flex; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
 .month-date { flex: 0 0 76px; font-weight: 700; }
 .month-detail { flex: 1; min-width: 0; padding-left: 14px; border-left: 4px solid var(--class); }
 .month-run .month-detail { border-color: var(--run); }
 .month-name { font-weight: 700; }
+.month-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+/* 누르는 범위를 일정 한 줄 전체로 */
+.month-button::after { content: ""; position: absolute; inset: 0; }
+.month-item:hover .month-button { text-decoration: underline; text-underline-offset: 4px; }
 .month-info { font-size: 15px; color: var(--muted); }
 .month-schedule { margin-top: 6px; white-space: pre-line; }
 .month-past { opacity: .6; }
