@@ -283,10 +283,18 @@ function renderCalendar() {
       // 달력을 새로 그리지 않고 선택 표시만 옮김 (키보드 위치 유지)
       days.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
       button.setAttribute("aria-pressed", "true");
+      if (types.length > 0) showCard();
     });
   }
 
   renderMonthList();
+}
+
+// 안내 카드가 화면 밖에 있거나 잘려 보이면 카드로 이동. 다 보이면 그대로 둠
+function showCard() {
+  const card = document.getElementById("event-card");
+  const { top, bottom } = card.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) card.scrollIntoView({ block: "start" });
 }
 
 // ---------- 달력 아래 일정 목록 ----------

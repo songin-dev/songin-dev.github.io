@@ -51,7 +51,7 @@ p { margin: 0; }
 .guide dt { font-weight: 700; }
 .guide dd { margin: 0; color: var(--muted); }
 
-.event-card { background: var(--ink); color: #fff; border-radius: 12px; padding: 24px; }
+.event-card { scroll-margin-top: 16px; background: var(--ink); color: #fff; border-radius: 12px; padding: 24px; }
 .card-date, .card-info { font-size: 16px; color: #C9D6EE; }
 /* 시트에서 바꾼 줄을 그대로 보여줌 */
 .card-schedule { font-size: 16px; white-space: pre-line; border-left: 3px solid var(--run); padding-left: 12px; margin-top: 12px; }
