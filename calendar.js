@@ -205,12 +205,12 @@ function renderCard() {
   }
 
   const isNext = nextEvent && selectedDate === nextEvent.date;
-  addElement(card, "p", "card-date", (isNext ? "다음 일정 · " : "") + formatDate(selectedDate));
+  addElement(card, "p", "card-date", (isNext ? "다음 일정 · " : "") + formatDate(selectedDate) + (HOLIDAYS[selectedDate] ? ` · ${HOLIDAYS[selectedDate]}` : ""));
 
   const dayEvents = events.filter((event) => event.date === selectedDate);
   if (dayEvents.length === 0) {
     addElement(card, "p", "card-title", "일정이 없는 날이에요");
-    addElement(card, "p", "card-info", "색이 있는 날짜를 눌러보세요.");
+    addElement(card, "p", "card-info", "번개런이나 정규 클래스가 적힌 날짜를 눌러보세요.");
     return;
   }
 
@@ -260,13 +260,19 @@ function renderCalendar() {
     const button = addElement(days, "button", "day");
     button.type = "button";
     if (types[0]) button.classList.add(`day-${types[0]}`);
+    // 일요일과 공휴일은 빨강, 토요일은 파랑. 토요일이 공휴일이면 빨강
+    const holiday = HOLIDAYS[date];
+    const weekday = (blanks + day - 1) % 7;
+    if (holiday || weekday === 0) button.classList.add("day-holiday");
+    else if (weekday === 6) button.classList.add("day-saturday");
     if (date < today) button.classList.add("day-past");
     if (date === today) button.setAttribute("aria-current", "date");
     button.setAttribute("aria-pressed", String(date === selectedDate));
 
     const label = types.map((type) => TYPE_NAME[type]).join("·");
-    button.setAttribute("aria-label", `${formatDate(date)} ${label || "일정 없음"}`);
+    button.setAttribute("aria-label", [formatDate(date), holiday, label || "일정 없음"].filter(Boolean).join(" "));
     addElement(button, "span", "day-number", String(day));
+    if (holiday) addElement(button, "span", "holiday-name", holiday);
     // 같은 날 둘 다 있으면 칸이 좁아 "번개런"과 "정규"로 줄임
     if (label) addElement(button, "span", "day-label", types.length > 1 ? "번개런 정규" : label);
 
@@ -323,9 +329,19 @@ function moveMonth(step) {
   renderCalendar();
 }
 
+// 오늘이 있는 달로 돌아와 오늘 날짜를 선택
+function goToday() {
+  touched = true;
+  [viewYear, viewMonth] = today.split("-").map(Number);
+  selectedDate = today;
+  renderCard();
+  renderCalendar();
+}
+
 // ---------- 시작 ----------
 document.getElementById("prev-month").addEventListener("click", () => moveMonth(-1));
 document.getElementById("next-month").addEventListener("click", () => moveMonth(1));
+document.getElementById("go-today").addEventListener("click", goToday);
 
 document.querySelectorAll("[data-link]").forEach((element) => {
   setLink(element, LINKS[element.dataset.link], `${element.textContent} (준비 중)`);

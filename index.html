@@ -43,6 +43,7 @@
             <button type="button" id="prev-month" aria-label="이전 달">‹</button>
             <h2 id="month-title"></h2>
             <button type="button" id="next-month" aria-label="다음 달">›</button>
+            <button type="button" class="today-button" id="go-today">오늘</button>
           </div>
           <div class="legend">
             <span class="legend-run">무료 번개런</span>
@@ -50,7 +51,7 @@
           </div>
         </div>
         <div class="weekdays" aria-hidden="true">
-          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+          <span class="sunday">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="saturday">토</span>
         </div>
         <!-- 날짜 칸은 calendar.js가 채움 -->
         <div class="days" id="days"></div>
@@ -121,6 +122,7 @@
 
   <!-- 순서 중요: 설정(events.js), 신청 폼(signup.js), 화면(calendar.js) -->
   <script src="events.js"></script>
+  <script src="holidays.js"></script>
   <script src="signup.js"></script>
   <script src="calendar.js"></script>
 </body>
