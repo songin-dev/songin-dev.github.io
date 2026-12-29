@@ -36,7 +36,12 @@ function loadSignupCounts() {
 
   const finish = () => {
     signupCountsLoading = false;
-    renderMonthList();
+    // 정원이 찬 것을 알게 되면 카드에 보여줄 일정이 바뀔 수 있음
+    const before = selectedDate;
+    chooseNextEvent();
+    const hasFullRun = events.some((event) => event.signup === "접수 중" && isClosed(event));
+    if (selectedDate !== before || hasFullRun) renderCalendar();
+    else renderMonthList();
     refreshCard();
     updateCardCount(); // 폼을 쓰는 중이라 카드를 그대로 뒀을 때
   };
@@ -144,7 +149,7 @@ function createSignupForm(event) {
     if (answer.capacity !== undefined) {
       signupCounts[event.date] = { count: answer.count, capacity: answer.capacity };
       saveCache("signupCounts", signupCounts);
-      renderMonthList();
+      renderCalendar(); // 마지막 자리였으면 달력 색도 바뀜
       updateCardCount();
     }
 

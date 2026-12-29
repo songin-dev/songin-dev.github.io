@@ -67,6 +67,23 @@ function normalizeDate(text) {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
+// 매주 이어지는 일정의 날짜들. "반복 종료일"까지 7일 간격으로 펼치고 "쉬는 날"은 뺌
+function repeatDates(start, endText, skipText) {
+  const end = normalizeDate(endText);
+  if (!end) return [start];
+  const skipped = (skipText.match(/\d{4}\D+\d{1,2}\D+\d{1,2}/g) || []).map(normalizeDate);
+  const [year, month, day] = start.split("-").map(Number);
+  const dates = [start];
+  // 종료일을 잘못 적어도 끝없이 늘어나지 않게 1년(53번)까지만
+  for (let week = 1; week < 53; week++) {
+    const next = new Date(year, month - 1, day + week * 7);
+    const date = normalizeDate(`${next.getFullYear()}-${next.getMonth() + 1}-${next.getDate()}`);
+    if (date > end) break;
+    dates.push(date);
+  }
+  return dates.filter((date) => !skipped.includes(date));
+}
+
 // 시트의 줄을 일정으로 바꿈. 종류나 날짜가 잘못된 줄은 건너뜀
 function toEvents(rows) {
   const header = rows[0];
@@ -81,7 +98,9 @@ function toEvents(rows) {
     if (!type || !date) return [];
 
     const link = cell("신청 링크");
-    return [{
+    // 번개런은 신청을 날짜마다 따로 받으므로 반복하지 않음
+    const dates = type === "class" ? repeatDates(date, cell("반복 종료일"), cell("쉬는 날")) : [date];
+    return dates.map((date) => ({
       type,
       date,
       time: cell("시간") || "시간 미정",
@@ -90,7 +109,7 @@ function toEvents(rows) {
       schedule: cell("스케줄"),
       signup: cell("접수 상태"),
       link: /^https?:\/\//i.test(link) ? link : ""
-    }];
+    }));
   });
 }
 
@@ -114,12 +133,17 @@ async function loadEvents() {
 function showEvents(newEvents) {
   events = newEvents;
   status = "ready";
-  nextEvent = findNextEvent();
-  // 방문자가 날짜나 달을 바꿨으면 그대로 둠
-  if (!touched || !selectedDate) selectedDate = nextEvent ? nextEvent.date : null;
-  if (!touched && selectedDate) [viewYear, viewMonth] = selectedDate.split("-").map(Number);
+  chooseNextEvent();
   refreshCard();
   renderCalendar();
+}
+
+// 카드에 먼저 보여줄 일정을 정함. 방문자가 날짜나 달을 바꿨거나 신청 폼을 쓰는 중이면 그대로 둠
+function chooseNextEvent() {
+  nextEvent = findNextEvent();
+  if (document.querySelector("#event-card .signup")) return;
+  if (!touched || !selectedDate) selectedDate = nextEvent ? nextEvent.date : null;
+  if (!touched && selectedDate) [viewYear, viewMonth] = selectedDate.split("-").map(Number);
 }
 
 // 신청 폼을 쓰는 중이면 적던 내용이 지워지지 않게 카드를 그대로 둠
@@ -127,12 +151,23 @@ function refreshCard() {
   if (!document.querySelector("#event-card .signup")) renderCard();
 }
 
-// ---------- 다음 일정 고르기: 번개런 우선, 없으면 정규 클래스 ----------
+// ---------- 다음 일정 고르기 ----------
+// 지금 신청할 수 있는 일정: 접수 중이고, 신청 링크나 신청 폼이 있음
+function isOpen(event) {
+  return signupStatus(event) === "접수 중" && Boolean(event.link || usesSignupForm(event));
+}
+
+function isClosed(event) {
+  return signupStatus(event) === "접수 마감";
+}
+
+// 신청할 수 있는 가장 가까운 일정. 없으면 가장 가까운 번개런, 그것도 없으면 가장 가까운 정규 클래스
 function findNextEvent() {
   const upcoming = events
     .filter((event) => event.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  return upcoming.find((event) => event.type === "run") || upcoming[0] || null;
+    // 날짜순, 같은 날이면 번개런부터
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.type === "run" ? 0 : 1) - (b.type === "run" ? 0 : 1));
+  return upcoming.find(isOpen) || upcoming.find((event) => event.type === "run") || upcoming[0] || null;
 }
 
 let nextEvent = null;
@@ -205,7 +240,7 @@ function renderCard() {
   }
 
   const isNext = nextEvent && selectedDate === nextEvent.date;
-  addElement(card, "p", "card-date", (isNext ? "다음 일정 · " : "") + formatDate(selectedDate) + (HOLIDAYS[selectedDate] ? ` · ${HOLIDAYS[selectedDate]}` : ""));
+  addElement(card, "p", "card-date", (isNext ? (isOpen(nextEvent) ? "지금 신청 가능 · " : "다음 일정 · ") : "") + formatDate(selectedDate) + (HOLIDAYS[selectedDate] ? ` · ${HOLIDAYS[selectedDate]}` : ""));
 
   const dayEvents = events.filter((event) => event.date === selectedDate);
   if (dayEvents.length === 0) {
@@ -254,13 +289,18 @@ function renderCalendar() {
 
   for (let day = 1; day <= lastDay; day++) {
     const date = `${viewYear}-${String(viewMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    const types = ["run", "class"].filter((type) =>
-      events.some((event) => event.date === date && event.type === type));
+    const dayEvents = events.filter((event) => event.date === date);
+    const types = ["run", "class"].filter((type) => dayEvents.some((event) => event.type === type));
+    // 그날 일정이 모두 마감이면 빨간 테두리, 하나라도 남았으면 남은 일정의 색
+    const openEvents = dayEvents.filter((event) => !isClosed(event));
+    const isDayClosed = dayEvents.length > 0 && openEvents.length === 0;
+    const colorType = types.find((type) => openEvents.some((event) => event.type === type));
 
     const button = addElement(days, "button", "day");
     button.type = "button";
     button.dataset.date = date;
-    if (types[0]) button.classList.add(`day-${types[0]}`);
+    if (isDayClosed) button.classList.add("day-closed");
+    else if (colorType) button.classList.add(`day-${colorType}`);
     // 일요일과 공휴일은 빨강, 토요일은 파랑. 토요일이 공휴일이면 빨강
     const holiday = HOLIDAYS[date];
     const weekday = (blanks + day - 1) % 7;
@@ -271,7 +311,7 @@ function renderCalendar() {
     button.setAttribute("aria-pressed", String(date === selectedDate));
 
     const label = types.map((type) => TYPE_NAME[type]).join("·");
-    button.setAttribute("aria-label", [formatDate(date), holiday, label || "일정 없음"].filter(Boolean).join(" "));
+    button.setAttribute("aria-label", [formatDate(date), holiday, label || "일정 없음", isDayClosed && "접수 마감"].filter(Boolean).join(" "));
     addElement(button, "span", "day-number", String(day));
     if (holiday) addElement(button, "span", "holiday-name", holiday);
     // 같은 날 둘 다 있으면 칸이 좁아 "번개런"과 "정규"로 줄임
@@ -310,13 +350,15 @@ function renderMonthList() {
   if (status !== "ready") return;
 
   const month = `${viewYear}-${String(viewMonth).padStart(2, "0")}`;
-  const monthEvents = events
-    .filter((event) => event.date.startsWith(month))
+  const allEvents = events.filter((event) => event.date.startsWith(month));
+  // 마감된 일정은 목록에서 빼고 달력에서만 보여줌
+  const monthEvents = allEvents
+    .filter((event) => !isClosed(event))
     // 날짜순, 같은 날이면 번개런부터
     .sort((a, b) => a.date.localeCompare(b.date) || (a.type === "run" ? 0 : 1) - (b.type === "run" ? 0 : 1));
 
   if (monthEvents.length === 0) {
-    addElement(list, "li", "month-empty", "이 달에는 아직 일정이 없어요.");
+    addElement(list, "li", "month-empty", allEvents.length > 0 ? "이 달 일정은 모두 접수가 마감됐어요." : "이 달에는 아직 일정이 없어요.");
     return;
   }
 
